@@ -12,6 +12,7 @@
 #   bash tests/notifications/run.sh orders/core      the orders hub (tests/orders/), one suite per file
 #   bash tests/notifications/run.sh orders/late      sales typed in late, kept money, deleting a cancelled order
 #   bash tests/notifications/run.sh docs/sign        signatures and verify codes on documents (tests/docs/)
+#   bash tests/notifications/run.sh docs/pdfview     PDFs in the installed app: the viewer (needs Playwright)
 #   bash tests/notifications/run.sh reports/money    money out, cash in and cash out, on every screen (tests/reports/)
 #   bash tests/notifications/run.sh shop/order       the order a shop shows what it sells: pins, categories, best sellers (tests/shop/)
 #   bash tests/notifications/run.sh shop/visit       several services in one appointment, one deposit (tests/shop/)
@@ -61,6 +62,7 @@ for s in "${suites[@]}"; do
         ops/ui) node "$root/tests/ops/ui_test.js" ;;
         ops/*) php "$root/tests/${s}_test.php" ;;
         orders/*) php "$root/tests/${s}_test.php" ;;
+        docs/pdfview) node "$root/tests/docs/pdfview_test.js" ;;
         docs/*) php "$root/tests/${s}_test.php" ;;
         auth/*) php "$root/tests/${s}_test.php" ;;
         reports/*) php "$root/tests/${s}_test.php" ;;

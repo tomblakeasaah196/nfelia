@@ -282,12 +282,12 @@ jobs:
 
       # The browser checks report but never hold up a deploy on their own:
       # the suites above cover every notification without a browser.
-      - name: Bell, notifications page, settings, passkeys, Nfelia Ops (browser)
+      - name: Bell, notifications page, settings, passkeys, Nfelia Ops, the PDF viewer (browser)
         if: steps.browser.outcome == 'success'
         continue-on-error: true
         env:
           NF_UI_OUT: ${{ runner.temp }}/notification-screens
-        run: bash tests/notifications/run.sh ui ops/ui
+        run: bash tests/notifications/run.sh ui ops/ui docs/pdfview
 
       - name: Keep the screenshots and the app's log
         if: always()

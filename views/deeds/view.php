@@ -51,8 +51,13 @@ $pdf_url = APP_URL . '/deed/download/' . $deed['token'];
 </head>
 <body class="min-h-screen flex flex-col items-center py-4 px-3 sm:py-10 sm:px-4">
 
-    <!-- The PDF first: on a phone it is what most people came for -->
-    <div class="w-full max-w-2xl flex justify-end mb-3 sm:mb-4">
+    <!-- The PDF first: on a phone it is what most people came for. In the
+         installed app this page has no Back of its own: Back is shown here. -->
+    <div class="w-full max-w-2xl flex justify-end gap-2 mb-3 sm:mb-4">
+        <button type="button" data-deed-back hidden
+                class="shrink-0 px-5 py-3 text-sm font-bold font-sans border border-stone-300 bg-white text-stone-700">
+            ‹ Back
+        </button>
         <a href="<?= e($pdf_url) ?>"
            class="w-full sm:w-auto text-center px-6 py-3 text-sm font-bold font-sans transition-opacity hover:opacity-90"
            style="background:<?= e($primary) ?>; color:<?= e($on) ?>">
@@ -190,5 +195,16 @@ $pdf_url = APP_URL . '/deed/download/' . $deed['token'];
         </div>
     </div>
 
+    <script src="<?= APP_URL ?>/assets/js/pdfview.js?v=<?= @filemtime(BASE_PATH . '/assets/js/pdfview.js') ?>"></script>
+    <script>
+    (function () {
+        var back = document.querySelector('[data-deed-back]');
+        if (!back || !window.nfPdf || !window.nfPdf.inApp) return;
+        back.hidden = false;
+        back.addEventListener('click', function () {
+            if (history.length > 1) history.back(); else location.href = '<?= APP_URL ?>/dashboard';
+        });
+    })();
+    </script>
 </body>
 </html>
