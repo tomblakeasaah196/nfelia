@@ -487,7 +487,7 @@ $event_icons = ['created' => 'plus', 'confirmed' => 'check', 'payment' => 'money
             <p class="nf-said is-own"><small>Your note</small><?= nl2br(e($order['notes'])) ?></p>
         <?php endif; ?>
         <?php if (!empty($order['payment_proof_path'])): ?>
-            <a class="nf-link" href="<?= APP_URL ?>/orders/proof/<?= $oid ?>" target="_blank" rel="noopener"><?= nav_icon('image') ?>&nbsp;Payment screenshot</a>
+            <a class="nf-link" href="<?= APP_URL ?>/orders/proof/<?= $oid ?>" target="_blank" rel="noopener" data-nf-view="Payment screenshot"><?= nav_icon('image') ?>&nbsp;Payment screenshot</a>
         <?php endif; ?>
         <?php if ($customer_url): ?>
             <div class="nf-fold-do">
@@ -513,7 +513,7 @@ $event_icons = ['created' => 'plus', 'confirmed' => 'check', 'payment' => 'money
     <div class="nf-sheet-h"><h2 id="nf-confirm-h">Confirm order</h2><button type="button" class="nf-icon-btn" data-close aria-label="Close"><?= nav_icon('close') ?></button></div>
     <form method="POST" action="<?= APP_URL ?>/orders/confirm/<?= $oid ?>" class="nf-form" x-data="{ paid: <?= $has_proof ? 'true' : 'false' ?>, when: '', day: '' }"><?= $csrf ?>
         <?php if ($has_proof): ?>
-            <a class="nf-proof" href="<?= APP_URL ?>/orders/proof/<?= $oid ?>" target="_blank" rel="noopener">
+            <a class="nf-proof" href="<?= APP_URL ?>/orders/proof/<?= $oid ?>" target="_blank" rel="noopener" data-nf-view="Payment screenshot">
                 <img src="<?= APP_URL ?>/orders/proof/<?= $oid ?>" alt="<?= e($first) ?>'s payment screenshot" loading="lazy">
             </a>
         <?php endif; ?>

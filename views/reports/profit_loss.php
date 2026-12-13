@@ -115,7 +115,7 @@ $cat_labels = [
             </div>
         </div>
         <!-- PDF Download -->
-        <button onclick="downloadReport()" class="flex items-center gap-2 bg-brand-white border border-brand-sand px-4 py-2.5 rounded-lg hover:border-accent transition-colors">
+        <button onclick="downloadReport()" data-nf-view-label class="flex items-center gap-2 bg-brand-white border border-brand-sand px-4 py-2.5 rounded-lg hover:border-accent transition-colors">
             <svg class="w-3.5 h-3.5 text-brand-plum/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             <span class="text-sm font-semibold text-brand-plum/60">Download PDF</span>
         </button>
@@ -384,6 +384,14 @@ function downloadReport() {
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     };
+    // In the installed app a saved PDF fills the screen with no way back:
+    // show it in the app's viewer (assets/js/pdfview.js), which has Save.
+    if (window.nfPdf && window.nfPdf.inApp) {
+        html2pdf().set(opt).from(el).outputPdf('blob').then(function (blob) {
+            window.nfPdf.open(new Blob([blob], { type: 'application/pdf' }), { name: opt.filename, title: 'Profit and loss' });
+        });
+        return;
+    }
     html2pdf().set(opt).from(el).save();
 }
 </script>

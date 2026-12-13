@@ -14,6 +14,10 @@ const copies = [
   // Shop Studio's map, where owners drag their shop's pin
   ['leaflet/dist/leaflet.js', 'assets/vendor/leaflet-1.9.4/leaflet.js'],
   ['leaflet/dist/leaflet.css', 'assets/vendor/leaflet-1.9.4/leaflet.css'],
+  // The in-app PDF viewer (assets/js/pdfview.js). The legacy build, for older
+  // phones; .js, not .mjs, so every server sends it as JavaScript.
+  ['pdfjs-dist/legacy/build/pdf.min.mjs', 'assets/vendor/pdfjs-4.10.38/pdf.min.js'],
+  ['pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'assets/vendor/pdfjs-4.10.38/pdf.worker.min.js'],
   ['@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2', 'assets/fonts/plus-jakarta-sans-latin.woff2'],
   ['@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2', 'assets/fonts/plus-jakarta-sans-latin-ext.woff2'],
   ['@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2', 'assets/fonts/bricolage-grotesque-latin.woff2'],
