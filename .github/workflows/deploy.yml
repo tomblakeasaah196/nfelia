@@ -273,11 +273,14 @@ jobs:
           php -r 'require "tests/bootstrap.php"; require "app/helpers/records.php"; $db = get_db(); $id = records_queue($db, 2, ["charge" => "free", "sheets" => ["customers", "invoices"]]); var_dump(records_build($db, $id), $db->query("SELECT status, error FROM records_books WHERE id = " . $id)->fetch());'; echo "exit code $?"
           sudo dmesg | tail -n 5 || true
 
+      # Playwright installs its browser only on the Ubuntu releases it knows:
+      # 1.56 did not know the runner's 26.04, so every browser check was
+      # skipped. Move this forward when ubuntu-latest moves.
       - name: Browser for the UI checks
         id: browser
         continue-on-error: true
         run: |
-          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npm install --no-save --no-audit --no-fund playwright@1.66.0
           npx playwright install --with-deps chromium
 
       # The browser checks report but never hold up a deploy on their own:
