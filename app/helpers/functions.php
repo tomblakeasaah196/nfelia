@@ -350,6 +350,21 @@ function upload_limit_mb(): int {
     return $limits ? max(1, intdiv(min($limits), 1048576)) : 0;
 }
 
+/** The most pixels save_image() opens: GD needs about 4 bytes a pixel, so more could fill the server's memory. */
+const IMAGE_MAX_PIXELS = 52000000;
+
+/**
+ * Why a picture is too big in pixels for save_image(), in words for the
+ * person, or null when it isn't (or isn't a picture at all). Pages that
+ * shrink pictures before sending them rarely see this.
+ */
+function image_pixels_problem(string $path): ?string {
+    $info = $path !== '' && is_file($path) ? @getimagesize($path) : false;
+    if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] <= IMAGE_MAX_PIXELS) return null;
+    return 'that picture is ' . number_format($info[0]) . ' x ' . number_format($info[1]) . ' pixels, too big to use. '
+         . 'Pick a smaller version, at most 7,000 pixels on its longest side.';
+}
+
 /**
  * Resize and save an uploaded image using GD.
  *
@@ -367,7 +382,7 @@ function save_image(array $file, string $dest, int $max_width = 800, string $for
     $tmp  = $file['tmp_name'] ?? '';
     if ($tmp === '' || !is_file($tmp) || filesize($tmp) > 20 * 1024 * 1024) return false;
     $info = @getimagesize($tmp);
-    if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > 52000000) return false;
+    if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > IMAGE_MAX_PIXELS) return false;
 
     // GD warns about pictures it reads anyway, like a PNG with a wrong
     // colour profile ("iCCP: known incorrect sRGB profile"). That is the
