@@ -103,6 +103,15 @@ $current_staff_count = count($staff);
                     c.width = nw;
                     c.height = nh;
                     c.getContext('2d').drawImage(src || img, 0, 0, nw, nh);
+                    // A phone that can't open a picture this big draws nothing:
+                    // send the original then, so the server says what is wrong
+                    var probe = document.createElement('canvas');
+                    probe.width = probe.height = 32;
+                    var pctx = probe.getContext('2d');
+                    pctx.drawImage(c, 0, 0, 32, 32);
+                    var px = pctx.getImageData(0, 0, 32, 32).data, seen = false;
+                    for (var k = 3; k < px.length && !seen; k += 4) { seen = px[k] > 0; }
+                    if (!seen) return null;
                     var jpeg = file.type === 'image/jpeg';
                     var blob = await new Promise(function (ok) { c.toBlob(ok, jpeg ? 'image/jpeg' : 'image/png', 0.9); });
                     if (!blob || blob.size > maxMb * 1048576) return null;
