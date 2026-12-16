@@ -70,26 +70,88 @@ $current_staff_count = count($staff);
     <div class="bg-brand-white border border-brand-sand rounded-xl p-5 shadow-sm">
         <h2 class="nf-card-title mb-4">Business logo</h2>
         <!-- Logo upload: the picked picture shows at once; it is saved with the form.
-             The types and size are what save_image() takes (SettingsController::logo_max_mb). -->
+             The types and size are what save_image() takes (SettingsController::logo_max_mb).
+             A picture over 2048 px or the size limit is shrunk here first (nfShrinkLogo), so a
+             designer's 9000 px export just works and is quick to send. -->
         <?php $logo_mb = SettingsController::logo_max_mb(); ?>
+            <script>
+            /* The picked logo at most 2048 px on its longest side, as a PNG (a JPEG
+               stays a JPEG), or the file itself when it is small enough already.
+               Null when this browser can't open or shrink it. */
+            window.nfShrinkLogo = window.nfShrinkLogo || async function (file, maxMb) {
+                var MAX = 2048;
+                var url = URL.createObjectURL(file);
+                try {
+                    var img = await new Promise(function (ok, no) {
+                        var i = new Image();
+                        i.onload = function () { ok(i); };
+                        i.onerror = no;
+                        i.src = url;
+                    });
+                    var w = img.naturalWidth, h = img.naturalHeight;
+                    if (!w || !h) return null;
+                    if (Math.max(w, h) <= MAX && file.size <= maxMb * 1048576) return file;
+                    var scale = Math.min(1, MAX / Math.max(w, h));
+                    var nw = Math.max(1, Math.round(w * scale)), nh = Math.max(1, Math.round(h * scale));
+                    var src = null;
+                    // Let the browser shrink while it opens the picture: a huge one
+                    // then never has to sit whole in the phone's memory
+                    if (window.createImageBitmap) {
+                        try { src = await createImageBitmap(file, { resizeWidth: nw, resizeHeight: nh, resizeQuality: 'high' }); } catch (e) { src = null; }
+                    }
+                    var c = document.createElement('canvas');
+                    c.width = nw;
+                    c.height = nh;
+                    c.getContext('2d').drawImage(src || img, 0, 0, nw, nh);
+                    var jpeg = file.type === 'image/jpeg';
+                    var blob = await new Promise(function (ok) { c.toBlob(ok, jpeg ? 'image/jpeg' : 'image/png', 0.9); });
+                    if (!blob || blob.size > maxMb * 1048576) return null;
+                    var name = (file.name || 'logo').replace(/\.[^.]*$/, '') + (jpeg ? '.jpg' : '.png');
+                    return new File([blob], name, { type: blob.type });
+                } catch (e) {
+                    return null;
+                } finally {
+                    URL.revokeObjectURL(url);
+                }
+            };
+            </script>
             <div x-data="{
                 saved: '<?= e($logo_url) ?>',
                 fileUrl: '<?= e($logo_url) ?>',
                 picked: false,
+                busy: false,
                 problem: '',
-                handleUpload(e) {
-                    const file = e.target.files[0];
+                init() {
+                    // Saving while the logo is still being shrunk would send the big one
+                    const form = this.$el.closest('form');
+                    if (form) form.addEventListener('submit', (ev) => { if (this.busy) ev.preventDefault(); });
+                },
+                async handleUpload(e) {
+                    const input = e.target;
+                    const file = input.files[0];
                     // Nothing picked (or the dialog cancelled): the saved logo again
                     this.problem = '';
                     this.picked = false;
                     this.fileUrl = this.saved;
                     if (!file) return;
-                    if (file.size > <?= $logo_mb ?> * 1048576) {
+                    this.busy = true;
+                    let use = await window.nfShrinkLogo(file, <?= $logo_mb ?>);
+                    this.busy = false;
+                    if (use && use !== file) {
+                        try {
+                            const dt = new DataTransfer();
+                            dt.items.add(use);
+                            input.files = dt.files;
+                        } catch (err) {
+                            use = file;   // this browser can't swap the file: the server says if it's too big
+                        }
+                    }
+                    if (!use && file.size > <?= $logo_mb ?> * 1048576) {
                         this.problem = 'That picture is over <?= $logo_mb ?> MB. Pick a smaller one.';
-                        e.target.value = '';
+                        input.value = '';
                         return;
                     }
-                    this.fileUrl = URL.createObjectURL(file);
+                    this.fileUrl = URL.createObjectURL(use || file);
                     this.picked = true;
                 }
             }">
@@ -105,6 +167,7 @@ $current_staff_count = count($staff);
                 <?php endif; ?>
                 <p class="text-[9px] text-brand-plum/30 mt-1">JPG, PNG or WebP, up to <?= $logo_mb ?> MB.</p>
                 <p x-show="problem" x-text="problem" class="text-[10px] text-red-600 mt-1" role="alert" x-cloak></p>
+                <p x-show="busy" class="text-[10px] text-brand-plum/60 mt-1" role="status" x-cloak>Getting your logo ready…</p>
                 <p x-show="picked" class="text-[10px] text-brand-plum/60 mt-1" x-cloak>Save changes below to use this logo.</p>
 
                 <!-- Live Preview updates instantly -->

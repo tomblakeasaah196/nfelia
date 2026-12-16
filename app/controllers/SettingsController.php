@@ -262,6 +262,14 @@ class SettingsController {
             return;
         }
         if ($logo_error === UPLOAD_ERR_OK) {
+            // The page shrinks a huge logo before sending it; a browser that
+            // couldn't still hears what is wrong with it
+            $too_big = image_pixels_problem((string)($_FILES['logo']['tmp_name'] ?? ''));
+            if ($too_big) {
+                flash('error', 'Nothing was saved: ' . $too_big);
+                redirect('settings?tab=business');
+                return;
+            }
             $dir = BASE_PATH . '/uploads/logos/' . $this->biz_id;
             if (!is_dir($dir)) mkdir($dir, 0755, true);
 
