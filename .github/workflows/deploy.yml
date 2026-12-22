@@ -63,6 +63,9 @@ jobs:
       - name: A logo too big in pixels is refused with words that say so (no database needed)
         run: php tests/settings/logo_test.php
 
+      - name: A database that is away for a moment is tried again (no database needed)
+        run: php tests/db/connect_test.php
+
       - name: The deploy swaps in only changed files, each in one step (no database needed)
         run: php tests/deploy/sync_test.php
 
